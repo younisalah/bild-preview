@@ -27,7 +27,7 @@
         document.querySelectorAll('.site-nav a[data-filter]')
     );
 
-    if (grid && filterLinks.length) {
+    if (grid && filterLinks.length && grid.getAttribute('data-filterable') === 'true') {
         var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
 
         var applyFilter = function (section, updateUrl) {
@@ -46,8 +46,8 @@
 
             if (updateUrl && window.history && window.history.replaceState) {
                 var url = section === 'all'
-                    ? 'index.php'
-                    : 'index.php?section=' + encodeURIComponent(section);
+                    ? 'index.html'
+                    : 'section-' + encodeURIComponent(section) + '.html';
                 window.history.replaceState({}, '', url);
             }
         };
