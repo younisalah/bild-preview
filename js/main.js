@@ -197,6 +197,10 @@
 
     var buildGrid = function (grid) {
         var wanted = columnsFor();
+
+        if (grid.classList.contains('grid--two')) {
+            wanted = Math.min(2, wanted);
+        }
         var tiles = grid.__tiles;
 
         if (!tiles) {

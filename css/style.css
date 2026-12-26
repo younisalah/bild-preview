@@ -281,6 +281,11 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     column-gap: var(--gap);
 }
 
+/* Short sections (six projects or fewer): two wider columns. */
+.grid--two {
+    column-count: 2;
+}
+
 /* Section pages: one picture per row, full page width. */
 .grid-section {
     display: block;
@@ -615,7 +620,12 @@ html.js .grid .tile {
 
 /* Home: full width masonry, featured tiles take two columns --------------- */
 .home-layout {
-    padding: 0 0 96px;
+    padding: 28px 24px 96px;
+}
+
+/* Section pages: the intro keeps its own padding, the grid lines up with it. */
+.page-section .grid {
+    padding: 0 24px 96px;
 }
 
 /* Home and section pages: one picture per row, full page width, no holes. */
@@ -993,7 +1003,11 @@ html.js .tile.is-visible {
     }
 
     .home-layout {
-        padding: 0 0 72px;
+        padding: 22px 24px 72px;
+    }
+
+    .page-section .grid {
+        padding: 0 24px 72px;
     }
 
     .bio__inner,
