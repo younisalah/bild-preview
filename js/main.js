@@ -46,8 +46,8 @@
 
             if (updateUrl && window.history && window.history.replaceState) {
                 var url = section === 'all'
-                    ? 'index.html'
-                    : 'section-' + encodeURIComponent(section) + '.html';
+                    ? 'index.php'
+                    : 'index.php?section=' + encodeURIComponent(section);
                 window.history.replaceState({}, '', url);
             }
         };
@@ -80,51 +80,85 @@
         }
     }
 
-    /* 2b. Hover video on project tiles -------------------------------------- */
+    /* 2b. Video tiles -------------------------------------------------------
+       Desktop with a mouse: the clip plays on hover.
+       Touch devices (no hover): the clip plays by itself when it scrolls into
+       view and pauses when it leaves. */
     var videoTiles = Array.prototype.slice.call(document.querySelectorAll('.tile[data-video]'));
 
     if (videoTiles.length) {
-        videoTiles.forEach(function (tile) {
+        var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+        var buildVideo = function (tile) {
             var frame = tile.querySelector('.tile__frame');
             var source = tile.getAttribute('data-video');
-            var video = null;
+            if (!frame || !source) {
+                return null;
+            }
+            var poster = tile.querySelector('.tile__img');
+            var video = document.createElement('video');
+            video.className = 'tile__video';
+            video.muted = true;
+            video.defaultMuted = true;
+            video.loop = true;
+            video.playsInline = true;
+            video.setAttribute('muted', '');
+            video.setAttribute('playsinline', '');
+            video.setAttribute('webkit-playsinline', '');
+            video.setAttribute('preload', 'none');
+            video.setAttribute('aria-hidden', 'true');
+            if (poster && poster.currentSrc) {
+                video.setAttribute('poster', poster.currentSrc);
+            }
+            video.src = source;
+            frame.appendChild(video);
+            return video;
+        };
 
-            var play = function () {
-                if (!frame || !source) {
-                    return;
-                }
-                if (!video) {
-                    video = document.createElement('video');
-                    video.className = 'tile__video';
-                    video.muted = true;
-                    video.loop = true;
-                    video.playsInline = true;
-                    video.setAttribute('muted', '');
-                    video.setAttribute('playsinline', '');
-                    video.setAttribute('preload', 'none');
-                    video.setAttribute('aria-hidden', 'true');
-                    video.src = source;
-                    frame.appendChild(video);
-                }
-                var attempt = video.play();
-                if (attempt && typeof attempt.catch === 'function') {
-                    attempt.catch(function () { /* autoplay blocked: poster stays */ });
-                }
-                tile.classList.add('is-playing');
-            };
+        var startVideo = function (tile) {
+            var video = tile.querySelector('.tile__video') || buildVideo(tile);
+            if (!video) {
+                return;
+            }
+            var attempt = video.play();
+            if (attempt && typeof attempt.catch === 'function') {
+                attempt.catch(function () { /* blocked: the poster stays visible */ });
+            }
+            tile.classList.add('is-playing');
+        };
 
-            var stop = function () {
-                if (video) {
-                    video.pause();
-                }
-                tile.classList.remove('is-playing');
-            };
+        var stopVideo = function (tile) {
+            var video = tile.querySelector('.tile__video');
+            if (video) {
+                video.pause();
+            }
+            tile.classList.remove('is-playing');
+        };
 
-            tile.addEventListener('mouseenter', play);
-            tile.addEventListener('focus', play);
-            tile.addEventListener('mouseleave', stop);
-            tile.addEventListener('blur', stop);
-        });
+        if (canHover) {
+            videoTiles.forEach(function (tile) {
+                tile.addEventListener('mouseenter', function () { startVideo(tile); });
+                tile.addEventListener('mouseleave', function () { stopVideo(tile); });
+                tile.addEventListener('focus', function () { startVideo(tile); });
+                tile.addEventListener('blur', function () { stopVideo(tile); });
+            });
+        } else if ('IntersectionObserver' in window) {
+            var videoObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        startVideo(entry.target);
+                    } else {
+                        stopVideo(entry.target);
+                    }
+                });
+            }, { threshold: 0.35 });
+
+            videoTiles.forEach(function (tile) {
+                videoObserver.observe(tile);
+            });
+        } else {
+            videoTiles.forEach(function (tile) { startVideo(tile); });
+        }
     }
 
     /* 3. Reveal on scroll -------------------------------------------------- */
