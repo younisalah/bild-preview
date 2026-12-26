@@ -533,6 +533,78 @@ html.js .grid-section .tile {
 }
 
 
+/* Home: an editorial mosaic next to a text column ------------------------- */
+.home-layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+    gap: 56px;
+    padding: 48px 24px 96px;
+}
+
+.home-intro {
+    position: sticky;
+    top: calc(var(--header-h) + 40px);
+}
+
+.home-intro__label {
+    margin: 0 0 10px;
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.home-intro__title {
+    margin: 0 0 22px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #111;
+}
+
+.home-intro__title-strong,
+.home-intro__title-light {
+    display: block;
+}
+
+.home-intro__title-light {
+    font-weight: 300;
+    color: #b6b4b0;
+}
+
+.home-intro__text {
+    margin: 0;
+    max-width: 250px;
+    font-size: 12px;
+    line-height: 1.85;
+    color: var(--text);
+}
+
+.grid-mosaic {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--gap);
+}
+
+
+/* With JavaScript the rows are packed tightly, so the mosaic has no holes. */
+html.js .grid-mosaic {
+    grid-auto-rows: 8px;
+    grid-auto-flow: dense;
+}
+
+.grid-mosaic .tile {
+    grid-column: span 1;
+    margin: 0;
+}
+
+.grid-mosaic .tile--large {
+    grid-column: span 2;
+}
+
 /* Section pages reuse the same masonry grid as the home page. */
 
 .section-intro {
@@ -890,6 +962,24 @@ html.js .tile.is-visible {
         column-count: 2;
     }
 
+    .home-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        padding: 32px 24px 72px;
+    }
+
+    .home-intro {
+        position: static;
+    }
+
+    .home-intro__text {
+        max-width: 520px;
+    }
+
+    .grid-mosaic {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .bio__inner,
     .contact__inner {
         grid-template-columns: 1fr;
@@ -962,6 +1052,26 @@ html.js .tile.is-visible {
     .grid,
     .grid-section {
         column-count: 1;
+    }
+
+    /* Phones: one tile per row, every tile the same width. */
+    .grid-mosaic {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    html.js .grid-mosaic {
+        grid-auto-rows: auto;
+        grid-auto-flow: row;
+    }
+
+    .grid-mosaic .tile,
+    .grid-mosaic .tile--large {
+        grid-column: 1 / -1;
+        grid-row-end: auto !important;
+    }
+
+    .home-intro__title {
+        font-size: 24px;
     }
 
     .tile__caption {

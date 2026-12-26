@@ -3,7 +3,7 @@
    1. Mobile navigation
    2. Section filtering on the grid
    3. Video tiles
-   4. Grid columns (row by row, stable order)
+   4. Grid: row by row columns, and the home mosaic
    5. Reveal on scroll
    6. Logo / Home (in place, no reload when the browser allows it)
    7. Image lightbox (project pages)
@@ -217,6 +217,88 @@
         grid.__columns = wanted;
     };
 
+    /* The home mosaic ------------------------------------------------------
+       A text column sits on the left, the tiles on the right in four columns.
+       Big tiles take two columns. Every tile is placed at the highest free
+       spot that fits it, so the mosaic never leaves a hole, and every tile
+       keeps the proportions of its own picture. */
+    var mosaicRatio = function (tile) {
+        if (tile.__ratio) {
+            return tile.__ratio;
+        }
+        var img = tile.querySelector('.tile__img');
+        var w = img ? (parseFloat(img.getAttribute('width')) || img.naturalWidth) : 0;
+        var h = img ? (parseFloat(img.getAttribute('height')) || img.naturalHeight) : 0;
+        tile.__ratio = (w && h) ? h / w : 0.75;
+        return tile.__ratio;
+    };
+
+    var initMosaic = function () {
+        var grids = Array.prototype.slice.call(document.querySelectorAll('.grid-mosaic'));
+
+        grids.forEach(function (grid) {
+            var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
+            if (!tiles.length) {
+                return;
+            }
+
+            var style = window.getComputedStyle(grid);
+            var gap = parseFloat(style.columnGap) || 20;
+            var width = grid.clientWidth;
+            var columns = width < 640 ? 1 : (width < 1024 ? 2 : 4);
+
+            var reset = function () {
+                grid.style.height = '';
+                tiles.forEach(function (tile) {
+                    tile.style.position = '';
+                    tile.style.left = '';
+                    tile.style.top = '';
+                    tile.style.width = '';
+                });
+            };
+
+            if (columns === 1) {
+                reset();
+                return;
+            }
+
+            var colWidth = (width - gap * (columns - 1)) / columns;
+            var heights = [];
+            for (var i = 0; i < columns; i++) {
+                heights.push(0);
+            }
+
+            tiles.forEach(function (tile) {
+                var span = tile.classList.contains('tile--large') ? Math.min(2, columns) : 1;
+                var best = null;
+
+                for (var c = 0; c + span <= columns; c++) {
+                    var y = 0;
+                    for (var k = c; k < c + span; k++) {
+                        y = Math.max(y, heights[k]);
+                    }
+                    if (best === null || y < best.y - 0.5) {
+                        best = { c: c, y: y };
+                    }
+                }
+
+                var w = colWidth * span + gap * (span - 1);
+                var h = Math.round(w * mosaicRatio(tile));
+
+                tile.style.position = 'absolute';
+                tile.style.left = Math.round(best.c * (colWidth + gap)) + 'px';
+                tile.style.top = Math.round(best.y) + 'px';
+                tile.style.width = Math.round(w) + 'px';
+
+                for (var m = best.c; m < best.c + span; m++) {
+                    heights[m] = best.y + h + gap;
+                }
+            });
+
+            grid.style.height = Math.round(Math.max.apply(null, heights) - gap) + 'px';
+        });
+    };
+
     var initGrid = function () {
         Array.prototype.slice.call(document.querySelectorAll('.grid, .grid-section')).forEach(buildGrid);
     };
@@ -252,15 +334,19 @@
     /* Everything that has to be (re)bound after the page content changes. */
     var initContent = function () {
         initGrid();
+        initMosaic();
         initFilter();
         initVideos();
         initReveal();
     };
 
+    /* Images that finish loading can change a tile's height by a pixel. */
+    window.addEventListener('load', initMosaic);
+
     var resizeTimer = null;
     window.addEventListener('resize', function () {
         window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(initGrid, 150);
+        resizeTimer = window.setTimeout(function () { initGrid(); initMosaic(); }, 150);
     });
 
     /* 6. Logo / Home -------------------------------------------------------
