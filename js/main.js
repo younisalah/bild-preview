@@ -466,7 +466,7 @@
     };
 
     var initGrid = function () {
-        Array.prototype.slice.call(document.querySelectorAll('.grid, .grid-section')).forEach(buildGrid);
+        Array.prototype.slice.call(document.querySelectorAll('.grid')).forEach(buildGrid);
     };
 
     /* 5. Reveal on scroll -------------------------------------------------- */

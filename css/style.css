@@ -276,17 +276,20 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
 /* 3. Grid & tiles --------------------------------------------------------- */
 /* Every tile keeps the proportions of its own image: no cropping, no
    stretching. Three columns on desktop, two on tablet, one on phone. */
-.grid,
-.grid-section {
+.grid {
     column-count: 3;
     column-gap: var(--gap);
+}
+
+/* Section pages: one picture per row, full page width. */
+.grid-section {
+    display: block;
 }
 
 /* With JavaScript the tiles are placed row by row (1 2 3 / 4 5 6 ...) into
    equal columns, so the order never changes with the page height. Without
    JavaScript the plain CSS columns above still lay the grid out. */
-html.js .grid,
-html.js .grid-section {
+html.js .grid {
     display: flex;
     align-items: flex-start;
     column-count: initial;
@@ -310,9 +313,16 @@ html.js .grid__col {
     margin: 0 0 var(--gap);
 }
 
-html.js .grid .tile,
-html.js .grid-section .tile {
+html.js .grid .tile {
     margin: 0;
+}
+
+.grid-section .tile {
+    margin: 0 0 var(--gap);
+}
+
+.grid-section .tile:last-child {
+    margin-bottom: 0;
 }
 
 .tile {
@@ -636,8 +646,8 @@ html.js .grid-mosaic {
 
 .section-intro {
     max-width: 820px;
-    margin: 96px auto 0;
-    padding: 0 24px 72px;
+    margin: 72px auto 0;
+    padding: 0 24px 40px;
 }
 
 .section-intro__title {
@@ -984,8 +994,7 @@ html.js .tile.is-visible {
         --gap: 16px;
     }
 
-    .grid,
-    .grid-section {
+    .grid {
         column-count: 2;
     }
 
@@ -1066,8 +1075,7 @@ html.js .tile.is-visible {
         height: 32px;
     }
 
-    .grid,
-    .grid-section {
+    .grid {
         column-count: 1;
     }
 
