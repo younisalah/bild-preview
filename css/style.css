@@ -315,8 +315,6 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
 .tile {
     position: relative;
     color: var(--text);
-    content-visibility: auto;
-    contain-intrinsic-size: auto 600px;
 }
 
 .tile__frame {
