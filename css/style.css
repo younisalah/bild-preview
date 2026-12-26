@@ -239,8 +239,8 @@ textarea {
     display: none;
     position: relative;
     z-index: 95;
-    width: 30px;
-    height: 30px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border: 0;
     background: none;
@@ -470,7 +470,65 @@ html.js .grid-section .tile {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    background: #000;
+    background: #111;
+}
+
+/* The film opens on Vimeo in a new tab: the embed only plays on the account
+   that owns the video, so this never shows a player error block. */
+.project__video-link {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: #fff;
+}
+
+.project__video-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+    transition: opacity 0.3s ease;
+}
+
+.project__video-link:hover .project__video-poster {
+    opacity: 0.75;
+}
+
+.project__video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+}
+
+.project__video-play::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -9px 0 0 -5px;
+    border-style: solid;
+    border-width: 9px 0 9px 15px;
+    border-color: transparent transparent transparent #fff;
+}
+
+.project__video-label {
+    position: absolute;
+    left: 20px;
+    bottom: 16px;
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}
+
+.project__back {
+    margin: 26px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.08em;
 }
 
 .project__video iframe {
@@ -533,58 +591,15 @@ html.js .grid-section .tile {
 }
 
 
-/* Home: an editorial mosaic next to a text column ------------------------- */
+/* Home: full width masonry, featured tiles take two columns --------------- */
 .home-layout {
-    display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    align-items: start;
-    gap: 56px;
-    padding: 48px 24px 96px;
-}
-
-.home-intro {
-    position: sticky;
-    top: calc(var(--header-h) + 40px);
-}
-
-.home-intro__label {
-    margin: 0 0 10px;
-    font-size: 10px;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    color: var(--muted);
-}
-
-.home-intro__title {
-    margin: 0 0 22px;
-    font-size: 30px;
-    font-weight: 700;
-    line-height: 1.15;
-    color: #111;
-}
-
-.home-intro__title-strong,
-.home-intro__title-light {
-    display: block;
-}
-
-.home-intro__title-light {
-    font-weight: 300;
-    color: #b6b4b0;
-}
-
-.home-intro__text {
-    margin: 0;
-    max-width: 250px;
-    font-size: 12px;
-    line-height: 1.85;
-    color: var(--text);
+    padding: 28px 24px 96px;
 }
 
 .grid-mosaic {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
     gap: var(--gap);
 }
@@ -963,17 +978,7 @@ html.js .tile.is-visible {
     }
 
     .home-layout {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 32px;
-        padding: 32px 24px 72px;
-    }
-
-    .home-intro {
-        position: static;
-    }
-
-    .home-intro__text {
-        max-width: 520px;
+        padding: 22px 24px 72px;
     }
 
     .grid-mosaic {
@@ -1070,9 +1075,6 @@ html.js .tile.is-visible {
         grid-row-end: auto !important;
     }
 
-    .home-intro__title {
-        font-size: 24px;
-    }
 
     .tile__caption {
         left: 14px;

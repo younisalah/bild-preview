@@ -29,6 +29,12 @@
             var open = body.classList.toggle('nav-open');
             navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && body.classList.contains('nav-open')) {
+                closeMenu();
+            }
+        });
     }
 
     /* 2. Section filtering on the grid ------------------------------------- */
@@ -217,8 +223,9 @@
         grid.__columns = wanted;
     };
 
-    /* The home mosaic ------------------------------------------------------
-       A text column sits on the left, the tiles on the right in four columns.
+    /* The home grid --------------------------------------------------------
+       Full width masonry in three columns. Featured tiles take two columns,
+       the rest one, and every tile keeps its own picture's proportions.
        Big tiles take two columns. Every tile is placed at the highest free
        spot that fits it, so the mosaic never leaves a hole, and every tile
        keeps the proportions of its own picture. */
@@ -245,7 +252,7 @@
             var style = window.getComputedStyle(grid);
             var gap = parseFloat(style.columnGap) || 20;
             var width = grid.clientWidth;
-            var columns = width < 640 ? 1 : (width < 1024 ? 2 : 4);
+            var columns = width < 640 ? 1 : (width < 1024 ? 2 : 3);
 
             var reset = function () {
                 grid.style.height = '';
@@ -449,7 +456,7 @@
         var close = function () {
             box.hidden = true;
             body.style.overflow = '';
-            image.setAttribute('src', '');
+            image.removeAttribute('src');
         };
 
         triggers.forEach(function (trigger, index) {
