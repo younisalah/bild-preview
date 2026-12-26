@@ -118,10 +118,8 @@
             video.setAttribute('webkit-playsinline', '');
             video.setAttribute('preload', 'none');
             video.setAttribute('aria-hidden', 'true');
-            var posterSrc = poster ? (poster.currentSrc || poster.getAttribute('src') || '') : '';
-            if (posterSrc) {
-                video.setAttribute('poster', posterSrc);
-            }
+            /* No poster attribute: the cover image behind the clip stays visible
+               until the clip really has frames, so nothing half loaded can show. */
             video.src = source;
             frame.appendChild(video);
             return video;

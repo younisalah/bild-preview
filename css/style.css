@@ -356,11 +356,15 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     height: 100%;
     object-fit: cover;
     opacity: 0;
+    /* Hidden, not just transparent: an empty video element would otherwise
+       paint a broken media glyph in its corner before the first frame. */
+    visibility: hidden;
     transition: opacity 0.35s ease;
 }
 
 .tile.is-playing .tile__video {
     opacity: 1;
+    visibility: visible;
 }
 
 .tile__caption {
