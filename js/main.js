@@ -382,6 +382,23 @@
                 }
             }
 
+            /* A picture on a plain white background reads as empty space, so
+               it never takes the first (left) slot of a row: it is swapped
+               with the first ordinary picture in the same row. */
+            rows.forEach(function (line) {
+                if (line.length < 2 || !line[0].tile.classList.contains('tile--plain')) {
+                    return;
+                }
+                for (var i = 1; i < line.length; i++) {
+                    if (!line[i].tile.classList.contains('tile--plain')) {
+                        var swap = line[0];
+                        line[0] = line[i];
+                        line[i] = swap;
+                        break;
+                    }
+                }
+            });
+
             /* Every row is closed on the exact page width: the height of the
                row follows from the widths of the pictures inside it. */
             var y = 0;
