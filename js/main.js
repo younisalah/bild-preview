@@ -80,6 +80,53 @@
         }
     }
 
+    /* 2b. Hover video on project tiles -------------------------------------- */
+    var videoTiles = Array.prototype.slice.call(document.querySelectorAll('.tile[data-video]'));
+
+    if (videoTiles.length) {
+        videoTiles.forEach(function (tile) {
+            var frame = tile.querySelector('.tile__frame');
+            var source = tile.getAttribute('data-video');
+            var video = null;
+
+            var play = function () {
+                if (!frame || !source) {
+                    return;
+                }
+                if (!video) {
+                    video = document.createElement('video');
+                    video.className = 'tile__video';
+                    video.muted = true;
+                    video.loop = true;
+                    video.playsInline = true;
+                    video.setAttribute('muted', '');
+                    video.setAttribute('playsinline', '');
+                    video.setAttribute('preload', 'none');
+                    video.setAttribute('aria-hidden', 'true');
+                    video.src = source;
+                    frame.appendChild(video);
+                }
+                var attempt = video.play();
+                if (attempt && typeof attempt.catch === 'function') {
+                    attempt.catch(function () { /* autoplay blocked: poster stays */ });
+                }
+                tile.classList.add('is-playing');
+            };
+
+            var stop = function () {
+                if (video) {
+                    video.pause();
+                }
+                tile.classList.remove('is-playing');
+            };
+
+            tile.addEventListener('mouseenter', play);
+            tile.addEventListener('focus', play);
+            tile.addEventListener('mouseleave', stop);
+            tile.addEventListener('blur', stop);
+        });
+    }
+
     /* 3. Reveal on scroll -------------------------------------------------- */
     var revealTargets = Array.prototype.slice.call(document.querySelectorAll('.tile'));
 
