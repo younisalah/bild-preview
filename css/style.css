@@ -262,44 +262,40 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
 }
 
 /* 3. Grid & tiles --------------------------------------------------------- */
-.grid {
-    --cols: 12;
-    --cell: calc((100vw - 11 * var(--gap)) / 12);
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    grid-auto-rows: var(--cell);
-    grid-auto-flow: dense;
-    gap: var(--gap);
-    container-type: inline-size;
+/* Every tile keeps the proportions of its own image: no cropping, no
+   stretching. Three columns on desktop, two on tablet, one on phone. */
+.grid,
+.grid-section {
+    column-count: 3;
+    column-gap: var(--gap);
 }
 
-@supports (width: 1cqw) {
-    .grid {
-        --cell: calc((100cqw - 11 * var(--gap)) / 12);
-    }
+.grid .tile,
+.grid-section .tile {
+    display: block;
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 0 0 var(--gap);
 }
 
 .tile {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
     color: var(--text);
 }
 
 .tile__frame {
     position: relative;
     display: block;
-    flex: 1 1 auto;
-    min-height: 0;
     overflow: hidden;
     background: #efeeec;
 }
 
 .tile__img {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    object-fit: contain;
     transition: opacity 0.6s ease;
 }
 
@@ -317,27 +313,16 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     opacity: 1;
 }
 
-.tile__overlay {
-    position: absolute;
-    inset: 0;
-    background: #444;
-    opacity: 0;
-    transition: opacity 0.35s ease;
-    pointer-events: none;
-    z-index: 1;
-}
-
 .tile__caption {
     position: absolute;
-    left: 12%;
-    right: 12%;
-    top: 50%;
-    transform: translateY(-50%);
+    left: 18px;
+    right: 18px;
+    bottom: 16px;
     display: block;
-    text-align: center;
+    text-align: left;
     color: #fff;
     opacity: 0;
-    transition: opacity 0.35s ease, transform 0.35s ease;
+    transition: opacity 0.35s ease;
     pointer-events: none;
     z-index: 2;
 }
@@ -347,8 +332,8 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     font-size: 9px;
     letter-spacing: 1.4px;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.75);
-    margin-bottom: 8px;
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: 6px;
 }
 
 .tile__title {
@@ -357,72 +342,30 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     font-weight: 700;
     line-height: 1.35;
     color: #fff;
-    transform: translateY(10px);
-    transition: transform 0.35s ease;
 }
 
 .tile__desc {
     display: block;
-    margin-top: 8px;
+    margin-top: 5px;
     font-size: 12px;
     font-weight: 400;
     line-height: 1.45;
-    color: rgba(255, 255, 255, 0.85);
-    transform: translateY(10px);
-    transition: transform 0.35s ease 0.04s;
+    color: rgba(255, 255, 255, 0.86);
 }
 
+/* Hover: the caption appears, the image stays as it is (no dimming layer).
+   Video tiles additionally start playing. */
 .tile:hover .tile__caption,
 .tile:focus-visible .tile__caption {
     opacity: 1;
 }
 
-.tile:hover .tile__title,
-.tile:hover .tile__desc,
-.tile:focus-visible .tile__title,
-.tile:focus-visible .tile__desc {
-    transform: translateY(0);
-}
-
-.tile:hover .tile__overlay,
-.tile:focus-visible .tile__overlay {
-    opacity: 1;
+.tile__overlay {
+    display: none;
 }
 
 .tile.is-hidden {
     display: none;
-}
-
-/* Tile shapes: column span / row span on the 12 column grid.
-   --ar is the same shape as a width / height ratio, used on small screens. */
-.tile--a1 { grid-column: span 5;  grid-row: span 7;  --ar: 0.706; }
-.tile--a2 { grid-column: span 7;  grid-row: span 4;  --ar: 1.789; }
-.tile--a3 { grid-column: span 2;  grid-row: span 3;  --ar: 0.643; }
-.tile--a4 { grid-column: span 5;  grid-row: span 3;  --ar: 1.714; }
-.tile--b1 { grid-column: span 6;  grid-row: span 3;  --ar: 2.071; }
-.tile--b2 { grid-column: span 6;  grid-row: span 3;  --ar: 2.071; }
-.tile--c1 { grid-column: span 12; grid-row: span 3;  --ar: 4.214; }
-.tile--d1 { grid-column: span 3;  grid-row: span 4;  --ar: 0.737; }
-.tile--d2 { grid-column: span 3;  grid-row: span 4;  --ar: 0.737; }
-.tile--d3 { grid-column: span 6;  grid-row: span 4;  --ar: 1.526; }
-.tile--e1 { grid-column: span 3;  grid-row: span 4;  --ar: 0.737; }
-.tile--e2 { grid-column: span 6;  grid-row: span 4;  --ar: 1.526; }
-.tile--e3 { grid-column: span 3;  grid-row: span 4;  --ar: 0.737; }
-.tile--f1 { grid-column: span 6;  grid-row: span 4;  --ar: 1.526; }
-.tile--f2 { grid-column: span 6;  grid-row: span 4;  --ar: 1.526; }
-.tile--g1 { grid-column: span 7;  grid-row: span 3;  --ar: 2.429; }
-.tile--g2 { grid-column: span 5;  grid-row: span 3;  --ar: 1.714; }
-.tile--h1 { grid-column: span 4;  grid-row: span 4;  --ar: 1.000; }
-.tile--h2 { grid-column: span 8;  grid-row: span 4;  --ar: 2.053; }
-
-/* Small tiles need tighter captions. */
-.tile--a3 .tile__title {
-    font-size: 11px;
-}
-
-.tile--a3 .tile__brand {
-    font-size: 8px;
-    letter-spacing: 1px;
 }
 
 /* 4. Project page --------------------------------------------------------- */
@@ -554,31 +497,7 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
 }
 
 
-/* Section pages: 3 column masonry, every image at its natural ratio -------- */
-.grid-section {
-    column-count: 3;
-    column-gap: var(--gap);
-}
-
-.grid-section .tile {
-    display: block;
-    break-inside: avoid;
-    -webkit-column-break-inside: avoid;
-    page-break-inside: avoid;
-    margin: 0 0 var(--gap);
-}
-
-.grid-section .tile__frame {
-    flex: 0 0 auto;
-    aspect-ratio: auto;
-    overflow: hidden;
-}
-
-.grid-section .tile__img {
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-}
+/* Section pages reuse the same masonry grid as the home page. */
 
 .section-intro {
     max-width: 820px;
@@ -918,37 +837,15 @@ html.js .tile.is-visible {
         --gap: 16px;
     }
 
-    .grid {
-        grid-template-columns: repeat(6, 1fr);
-        grid-auto-rows: auto;
-        align-items: start;
-    }
-
-    .tile {
-        grid-column: span 3;
-        grid-row: auto;
-    }
-
-    .tile__frame {
-        aspect-ratio: var(--ar);
-        flex: 0 0 auto;
-    }
-
-    .tile--c1,
-    .tile--a2,
-    .tile--h2,
-    .tile--g1 {
-        grid-column: span 6;
+    .grid,
+    .grid-section {
+        column-count: 2;
     }
 
     .bio__inner,
     .contact__inner {
         grid-template-columns: 1fr;
         gap: 40px;
-    }
-
-    .grid-section {
-        column-count: 2;
     }
 
     .section-intro {
@@ -1014,12 +911,9 @@ html.js .tile.is-visible {
         height: 32px;
     }
 
-    .grid {
-        grid-template-columns: 1fr;
-    }
-
-    .tile {
-        grid-column: 1 / -1;
+    .grid,
+    .grid-section {
+        column-count: 1;
     }
 
     .tile__caption {
@@ -1059,7 +953,4 @@ html.js .tile.is-visible {
         padding: 40px 16px 64px;
     }
 
-    .grid-section {
-        column-count: 1;
-    }
 }
