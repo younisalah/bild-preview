@@ -132,11 +132,18 @@
             if (!video) {
                 return;
             }
+            /* The clip is only revealed once it really has frames, so the
+               poster never turns into a broken media icon while it loads. */
+            if (!video.__wired) {
+                video.__wired = true;
+                video.addEventListener('playing', function () {
+                    tile.classList.add('is-playing');
+                });
+            }
             var attempt = video.play();
             if (attempt && typeof attempt.catch === 'function') {
                 attempt.catch(function () { /* blocked: the poster stays visible */ });
             }
-            tile.classList.add('is-playing');
         };
 
         var stopVideo = function (tile) {
@@ -406,10 +413,40 @@
                 var sum = 0;
                 line.forEach(function (item) { sum += item.ratio; });
                 var height = (width - gap * (line.length - 1)) / sum;
+                var widths = line.map(function (item) { return item.ratio * height; });
+
+                /* A picture on a plain background stays a small tile: its width
+                   is capped, and the room it frees goes to the fuller pictures
+                   in the same row. */
+                var isPlain = line.map(function (item) { return item.tile.classList.contains('tile--plain'); });
+                var plainCount = isPlain.filter(Boolean).length;
+
+                if (plainCount > 0 && plainCount < line.length) {
+                    var cap = Math.round(width * 0.15);
+                    var taken = 0;
+                    var normalRatio = 0;
+
+                    line.forEach(function (item, index) {
+                        if (isPlain[index]) {
+                            widths[index] = Math.min(widths[index], cap);
+                            taken += widths[index];
+                        } else {
+                            normalRatio += item.ratio;
+                        }
+                    });
+
+                    var left = width - gap * (line.length - 1) - taken;
+                    line.forEach(function (item, index) {
+                        if (!isPlain[index] && normalRatio > 0) {
+                            widths[index] = (item.ratio / normalRatio) * left;
+                        }
+                    });
+                }
+
                 var x = 0;
 
                 line.forEach(function (item, index) {
-                    var w = item.ratio * height;
+                    var w = widths[index];
                     if (index === line.length - 1) {
                         w = width - x;
                     }

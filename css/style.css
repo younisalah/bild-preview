@@ -593,6 +593,10 @@ html.js .grid-section .tile {
 
 /* Block grid variant (/v2): every row is closed on the page width, and the
    picture fills its tile so no letterbox strip can appear. */
+.grid-mosaic[data-grid="blocks"] .tile__frame {
+    height: 100%;
+}
+
 .grid-mosaic[data-grid="blocks"] .tile__img {
     width: 100%;
     height: 100%;
