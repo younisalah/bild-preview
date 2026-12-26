@@ -499,7 +499,18 @@
                 }
             }
             cols[shortest].appendChild(tile);
-            heights[shortest] += tile.offsetHeight + 20;
+
+            var height = tile.offsetHeight;
+            if (height < 40) {
+                // A picture that has not loaded yet still has its proportions
+                // in the markup, so use them instead of a zero height.
+                var img = tile.querySelector('img');
+                var w = parseFloat(img && img.getAttribute('width')) || 1;
+                var h = parseFloat(img && img.getAttribute('height')) || 1;
+                height = Math.round(cols[0].clientWidth * (h / w));
+            }
+
+            heights[shortest] += height + 20;
         });
     };
 
