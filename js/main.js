@@ -244,6 +244,10 @@
         var grids = Array.prototype.slice.call(document.querySelectorAll('.grid-mosaic'));
 
         grids.forEach(function (grid) {
+            if (grid.hasAttribute('data-grid')) {
+                return;
+            }
+
             var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
             if (!tiles.length) {
                 return;
@@ -306,6 +310,82 @@
         });
     };
 
+    /* Block grid (the /v2 comparison version): rows are filled until they
+       span the whole width, then every tile in the row is given the same
+       height and its width follows its own picture's proportions. No crop,
+       no holes, and a dense block pattern. */
+    var initBlocks = function () {
+        var grids = Array.prototype.slice.call(document.querySelectorAll('[data-grid="blocks"]'));
+
+        grids.forEach(function (grid) {
+            var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
+            if (!tiles.length) {
+                return;
+            }
+
+            var style = window.getComputedStyle(grid);
+            var gap = parseFloat(style.columnGap) || 20;
+            var width = grid.clientWidth;
+            var columns = width < 640 ? 1 : (width < 1024 ? 2 : 3);
+
+            var reset = function () {
+                grid.style.height = '';
+                tiles.forEach(function (tile) {
+                    tile.style.position = '';
+                    tile.style.left = '';
+                    tile.style.top = '';
+                    tile.style.width = '';
+                    tile.style.height = '';
+                });
+            };
+
+            if (columns === 1) {
+                reset();
+                return;
+            }
+
+            var target = columns === 2 ? 300 : 340;
+            var maxPerRow = columns === 2 ? 2 : 3;
+            var rows = [];
+            var row = [];
+            var ratioSum = 0;
+
+            tiles.forEach(function (tile) {
+                var ratio = 1 / mosaicRatio(tile);
+                row.push({ tile: tile, ratio: ratio });
+                ratioSum += ratio;
+
+                var needed = (width - gap * (row.length - 1)) / ratioSum;
+                if (row.length >= maxPerRow || needed <= target) {
+                    rows.push({ items: row, height: Math.max(120, needed) });
+                    row = [];
+                    ratioSum = 0;
+                }
+            });
+
+            if (row.length) {
+                rows.push({ items: row, height: Math.min(target, (width - gap * (row.length - 1)) / ratioSum) });
+            }
+
+            var y = 0;
+            rows.forEach(function (line) {
+                var x = 0;
+                line.items.forEach(function (item) {
+                    var w = item.ratio * line.height;
+                    item.tile.style.position = 'absolute';
+                    item.tile.style.left = x + 'px';
+                    item.tile.style.top = y + 'px';
+                    item.tile.style.width = w + 'px';
+                    item.tile.style.height = line.height + 'px';
+                    x += w + gap;
+                });
+                y += line.height + gap;
+            });
+
+            grid.style.height = Math.round(y - gap) + 'px';
+        });
+    };
+
     var initGrid = function () {
         Array.prototype.slice.call(document.querySelectorAll('.grid, .grid-section')).forEach(buildGrid);
     };
@@ -342,6 +422,7 @@
     var initContent = function () {
         initGrid();
         initMosaic();
+        initBlocks();
         initFilter();
         initVideos();
         initReveal();
@@ -353,7 +434,7 @@
     var resizeTimer = null;
     window.addEventListener('resize', function () {
         window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(function () { initGrid(); initMosaic(); }, 150);
+        resizeTimer = window.setTimeout(function () { initGrid(); initMosaic(); initBlocks(); }, 150);
     });
 
     /* 6. Logo / Home -------------------------------------------------------
