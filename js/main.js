@@ -3,9 +3,10 @@
    1. Mobile navigation
    2. Section filtering on the grid
    3. Video tiles
-   4. Reveal on scroll
-   5. Logo / Home (in place, no reload when the browser allows it)
-   6. Image lightbox (project pages)
+   4. Grid columns (row by row, stable order)
+   5. Reveal on scroll
+   6. Logo / Home (in place, no reload when the browser allows it)
+   7. Image lightbox (project pages)
    ========================================================================== */
 
 (function () {
@@ -166,7 +167,61 @@
         }
     };
 
-    /* 4. Reveal on scroll -------------------------------------------------- */
+    /* 4. Grid columns -------------------------------------------------------
+       Tiles are placed row by row: 1 2 3 across the top, then 4 5 6, and so
+       on. Position of a tile depends only on its place in the list, never on
+       how tall the tiles are, so the order is the same on every screen and
+       never shifts while images load. */
+    var columnsFor = function () {
+        if (window.matchMedia('(max-width: 639px)').matches) {
+            return 1;
+        }
+        if (window.matchMedia('(max-width: 1023px)').matches) {
+            return 2;
+        }
+        return 3;
+    };
+
+    var buildGrid = function (grid) {
+        var wanted = columnsFor();
+        var tiles = grid.__tiles;
+
+        if (!tiles) {
+            tiles = Array.prototype.slice.call(grid.children).filter(function (child) {
+                return child.classList && child.classList.contains('tile');
+            });
+            grid.__tiles = tiles;
+            grid.__columns = 0;
+        }
+
+        if (grid.__columns === wanted) {
+            return;
+        }
+
+        Array.prototype.slice.call(grid.querySelectorAll('.grid__col')).forEach(function (col) {
+            grid.removeChild(col);
+        });
+
+        var columns = [];
+        for (var i = 0; i < wanted; i++) {
+            var column = document.createElement('div');
+            column.className = 'grid__col';
+            grid.appendChild(column);
+            columns.push(column);
+        }
+
+        tiles.forEach(function (tile, index) {
+            columns[index % wanted].appendChild(tile);
+        });
+
+        grid.__columns = wanted;
+    };
+
+    var initGrid = function () {
+        Array.prototype.slice.call(document.querySelectorAll('.grid, .grid-section')).forEach(buildGrid);
+    };
+
+    /* 5. Reveal on scroll -------------------------------------------------- */
     var initReveal = function () {
         var revealTargets = Array.prototype.slice.call(document.querySelectorAll('.tile'));
 
@@ -196,12 +251,19 @@
 
     /* Everything that has to be (re)bound after the page content changes. */
     var initContent = function () {
+        initGrid();
         initFilter();
         initVideos();
         initReveal();
     };
 
-    /* 5. Logo / Home -------------------------------------------------------
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(initGrid, 150);
+    });
+
+    /* 6. Logo / Home -------------------------------------------------------
        On the home page the logo clears the filter. From any other page it
        loads the home page in place — same header, no full reload — and falls
        back to a normal navigation whenever that is not possible. */
@@ -260,7 +322,7 @@
         window.location.reload();
     });
 
-    /* 6. Lightbox (project pages) ------------------------------------------ */
+    /* 7. Lightbox (project pages) ------------------------------------------ */
     var initLightbox = function () {
         var triggers = Array.prototype.slice.call(document.querySelectorAll('[data-lightbox]'));
 

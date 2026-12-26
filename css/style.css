@@ -282,6 +282,25 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     column-gap: var(--gap);
 }
 
+/* With JavaScript the tiles are placed row by row (1 2 3 / 4 5 6 ...) into
+   equal columns, so the order never changes with the page height. Without
+   JavaScript the plain CSS columns above still lay the grid out. */
+html.js .grid,
+html.js .grid-section {
+    display: flex;
+    align-items: flex-start;
+    column-count: initial;
+    gap: var(--gap);
+}
+
+html.js .grid__col {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--gap);
+    min-width: 0;
+}
+
 .grid .tile,
 .grid-section .tile {
     display: block;
@@ -289,6 +308,11 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     -webkit-column-break-inside: avoid;
     page-break-inside: avoid;
     margin: 0 0 var(--gap);
+}
+
+html.js .grid .tile,
+html.js .grid-section .tile {
+    margin: 0;
 }
 
 .tile {
