@@ -2,18 +2,27 @@
    BILD Production — site behaviour
    1. Mobile navigation
    2. Section filtering on the grid
-   3. Reveal on scroll
-   4. Image lightbox (project pages)
+   3. Video tiles
+   4. Reveal on scroll
+   5. Logo / Home (in place, no reload when the browser allows it)
+   6. Image lightbox (project pages)
    ========================================================================== */
 
 (function () {
     'use strict';
 
     var body = document.body;
+    var navToggle = document.getElementById('navToggle');
+    var applyFilterFn = null;
+
+    var closeMenu = function () {
+        body.classList.remove('nav-open');
+        if (navToggle) {
+            navToggle.setAttribute('aria-expanded', 'false');
+        }
+    };
 
     /* 1. Mobile navigation ------------------------------------------------ */
-    var navToggle = document.getElementById('navToggle');
-
     if (navToggle) {
         navToggle.addEventListener('click', function () {
             var open = body.classList.toggle('nav-open');
@@ -21,16 +30,22 @@
         });
     }
 
-    /* 2. Section filtering ------------------------------------------------- */
-    var grid = document.getElementById('grid');
-    var filterLinks = Array.prototype.slice.call(
-        document.querySelectorAll('.site-nav a[data-filter]')
-    );
+    /* 2. Section filtering on the grid ------------------------------------- */
+    var initFilter = function () {
+        var grid = document.getElementById('grid');
+        var filterLinks = Array.prototype.slice.call(
+            document.querySelectorAll('.site-nav a[data-filter]')
+        );
 
-    if (grid && filterLinks.length && grid.getAttribute('data-filterable') === 'true') {
+        applyFilterFn = null;
+
+        if (!grid || !filterLinks.length || grid.getAttribute('data-filterable') !== 'true') {
+            return;
+        }
+
         var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
 
-        var applyFilter = function (section, updateUrl) {
+        applyFilterFn = function (section, updateUrl) {
             tiles.forEach(function (tile) {
                 var categories = (tile.getAttribute('data-categories') || '').split(' ');
                 var show = section === 'all' || categories.indexOf(section) !== -1;
@@ -58,35 +73,24 @@
                     return;
                 }
                 event.preventDefault();
-                applyFilter(link.getAttribute('data-filter'), true);
-                body.classList.remove('nav-open');
-                if (navToggle) {
-                    navToggle.setAttribute('aria-expanded', 'false');
-                }
+                applyFilterFn(link.getAttribute('data-filter'), true);
+                closeMenu();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         });
+    };
 
-        var logo = document.querySelector('.logo');
-        if (logo) {
-            logo.addEventListener('click', function (event) {
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
-                    return;
-                }
-                event.preventDefault();
-                applyFilter('all', true);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-        }
-    }
-
-    /* 2b. Video tiles -------------------------------------------------------
+    /* 3. Video tiles -------------------------------------------------------
        Desktop with a mouse: the clip plays on hover.
        Touch devices (no hover): the clip plays by itself when it scrolls into
        view and pauses when it leaves. */
-    var videoTiles = Array.prototype.slice.call(document.querySelectorAll('.tile[data-video]'));
+    var initVideos = function () {
+        var videoTiles = Array.prototype.slice.call(document.querySelectorAll('.tile[data-video]'));
 
-    if (videoTiles.length) {
+        if (!videoTiles.length) {
+            return;
+        }
+
         var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
 
         var buildVideo = function (tile) {
@@ -160,12 +164,16 @@
         } else {
             videoTiles.forEach(function (tile) { startVideo(tile); });
         }
-    }
+    };
 
-    /* 3. Reveal on scroll -------------------------------------------------- */
-    var revealTargets = Array.prototype.slice.call(document.querySelectorAll('.tile'));
+    /* 4. Reveal on scroll -------------------------------------------------- */
+    var initReveal = function () {
+        var revealTargets = Array.prototype.slice.call(document.querySelectorAll('.tile'));
 
-    if (revealTargets.length) {
+        if (!revealTargets.length) {
+            return;
+        }
+
         if ('IntersectionObserver' in window) {
             var observer = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
@@ -184,12 +192,82 @@
                 tile.classList.add('is-visible');
             });
         }
+    };
+
+    /* Everything that has to be (re)bound after the page content changes. */
+    var initContent = function () {
+        initFilter();
+        initVideos();
+        initReveal();
+    };
+
+    /* 5. Logo / Home -------------------------------------------------------
+       On the home page the logo clears the filter. From any other page it
+       loads the home page in place — same header, no full reload — and falls
+       back to a normal navigation whenever that is not possible. */
+    var swapHome = function (href) {
+        return fetch(href, { credentials: 'same-origin' })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error('home unavailable');
+                }
+                return response.text();
+            })
+            .then(function (html) {
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var fresh = doc.getElementById('siteMain');
+                var current = document.getElementById('siteMain');
+                if (!fresh || !current) {
+                    throw new Error('no main element');
+                }
+                current.innerHTML = fresh.innerHTML;
+                document.title = doc.title;
+                body.className = doc.body.className;
+                closeMenu();
+                initContent();
+                window.history.pushState({ home: true }, '', href);
+                window.scrollTo(0, 0);
+            })
+            .catch(function () {
+                window.location.href = href;
+            });
+    };
+
+    var logo = document.querySelector('.logo');
+
+    if (logo) {
+        logo.addEventListener('click', function (event) {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                return;
+            }
+            if (!(window.history && window.history.pushState) || !window.fetch || !window.DOMParser) {
+                return;
+            }
+
+            event.preventDefault();
+
+            if (applyFilterFn) {
+                applyFilterFn('all', true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            swapHome(logo.getAttribute('href') || 'index.php');
+        });
     }
 
-    /* 4. Lightbox ---------------------------------------------------------- */
-    var triggers = Array.prototype.slice.call(document.querySelectorAll('[data-lightbox]'));
+    window.addEventListener('popstate', function () {
+        window.location.reload();
+    });
 
-    if (triggers.length) {
+    /* 6. Lightbox (project pages) ------------------------------------------ */
+    var initLightbox = function () {
+        var triggers = Array.prototype.slice.call(document.querySelectorAll('[data-lightbox]'));
+
+        if (!triggers.length) {
+            return;
+        }
+
         var box = document.getElementById('lightbox');
         if (!box) {
             return;
@@ -255,5 +333,8 @@
                 show(current + 1);
             }
         });
-    }
+    };
+
+    initContent();
+    initLightbox();
 })();
