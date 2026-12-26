@@ -832,6 +832,18 @@ html.js .tile.is-visible {
 }
 
 /* 10. Responsive ---------------------------------------------------------- */
+/* Six named sections make the bar wide: tighten it on medium screens. */
+@media (min-width: 900px) and (max-width: 1199px) {
+    .site-nav__list {
+        gap: 14px;
+    }
+
+    .site-nav a {
+        font-size: 10px;
+        letter-spacing: 0.7px;
+    }
+}
+
 @media (max-width: 1023px) {
     :root {
         --gap: 16px;
