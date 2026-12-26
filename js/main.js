@@ -344,7 +344,9 @@
                 return;
             }
 
-            var target = columns === 2 ? 300 : 340;
+            /* Big blocks: the opening row carries two pictures only, and the
+               rows after it close as soon as they reach the target height. */
+            var target = columns === 2 ? 380 : 470;
             var maxPerRow = columns === 2 ? 2 : 3;
             var rows = [];
             var row = [];
@@ -355,31 +357,54 @@
                 row.push({ tile: tile, ratio: ratio });
                 ratioSum += ratio;
 
-                var needed = (width - gap * (row.length - 1)) / ratioSum;
-                if (row.length >= maxPerRow || needed <= target) {
-                    rows.push({ items: row, height: Math.max(120, needed) });
+                var height = (width - gap * (row.length - 1)) / ratioSum;
+                var limit = rows.length === 0 ? 2 : maxPerRow;
+                var tall = rows.length === 0 && row.length === 2 && height > 700;
+
+                if (row.length >= limit || tall || height <= target) {
+                    rows.push(row);
                     row = [];
                     ratioSum = 0;
                 }
             });
 
             if (row.length) {
-                rows.push({ items: row, height: Math.min(target, (width - gap * (row.length - 1)) / ratioSum) });
+                rows.push(row);
             }
 
+            /* Never leave a single tile alone on the last row: it would have to
+               stretch across the whole width. */
+            if (rows.length > 1 && rows[rows.length - 1].length === 1) {
+                var last = rows[rows.length - 1];
+                var previous = rows[rows.length - 2];
+                if (previous.length > 1) {
+                    last.unshift(previous.pop());
+                }
+            }
+
+            /* Every row is closed on the exact page width: the height of the
+               row follows from the widths of the pictures inside it. */
             var y = 0;
             rows.forEach(function (line) {
+                var sum = 0;
+                line.forEach(function (item) { sum += item.ratio; });
+                var height = (width - gap * (line.length - 1)) / sum;
                 var x = 0;
-                line.items.forEach(function (item) {
-                    var w = item.ratio * line.height;
+
+                line.forEach(function (item, index) {
+                    var w = item.ratio * height;
+                    if (index === line.length - 1) {
+                        w = width - x;
+                    }
                     item.tile.style.position = 'absolute';
-                    item.tile.style.left = x + 'px';
-                    item.tile.style.top = y + 'px';
-                    item.tile.style.width = w + 'px';
-                    item.tile.style.height = line.height + 'px';
+                    item.tile.style.left = Math.round(x) + 'px';
+                    item.tile.style.top = Math.round(y) + 'px';
+                    item.tile.style.width = Math.round(w) + 'px';
+                    item.tile.style.height = Math.round(height) + 'px';
                     x += w + gap;
                 });
-                y += line.height + gap;
+
+                y += height + gap;
             });
 
             grid.style.height = Math.round(y - gap) + 'px';
