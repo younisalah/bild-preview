@@ -291,9 +291,8 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     display: block;
 }
 
-/* With JavaScript the tiles are placed row by row (1 2 3 / 4 5 6 ...) into
-   equal columns, so the order never changes with the page height. Without
-   JavaScript the plain CSS columns above still lay the grid out. */
+/* With JavaScript the tiles are placed one by one into the shortest column, so
+   the columns end level and no half empty column is left at the bottom. */
 html.js .grid {
     display: flex;
     align-items: flex-start;
@@ -309,6 +308,10 @@ html.js .grid__col {
     min-width: 0;
 }
 
+html.js .grid .tile {
+    margin: 0;
+}
+
 .grid .tile,
 .grid-section .tile {
     display: block;
@@ -318,9 +321,6 @@ html.js .grid__col {
     margin: 0 0 var(--gap);
 }
 
-html.js .grid .tile {
-    margin: 0;
-}
 
 .grid-section .tile {
     margin: 0 0 var(--gap);
@@ -348,6 +348,21 @@ html.js .grid .tile {
     height: auto;
     object-fit: contain;
     transition: opacity 0.6s ease;
+}
+
+/* Pictures shot on a plain white background: a small object on a light card,
+   so the tile reads as a picture instead of a hole in the grid. */
+.tile--plain .tile__frame {
+    background: #f4f3f1;
+    padding: 26px;
+}
+
+.tile--plain .tile__img {
+    width: auto;
+    max-width: 100%;
+    max-height: 320px;
+    margin: 0 auto;
+    object-fit: contain;
 }
 
 .tile__video {

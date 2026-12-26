@@ -195,7 +195,7 @@
         return 3;
     };
 
-    var buildGrid = function (grid) {
+    var buildGrid = function (grid, force) {
         var wanted = columnsFor();
 
         if (grid.classList.contains('grid--two')) {
@@ -211,7 +211,7 @@
             grid.__columns = 0;
         }
 
-        if (grid.__columns === wanted) {
+        if (!force && grid.__columns === wanted) {
             return;
         }
 
@@ -227,6 +227,8 @@
             columns.push(column);
         }
 
+        /* Row by row, left to right: 1 2 3 / 4 5 6 ... so the order never
+           depends on the height of the pictures. */
         tiles.forEach(function (tile, index) {
             columns[index % wanted].appendChild(tile);
         });
@@ -475,8 +477,60 @@
         });
     };
 
+    /* Once the pictures are in, the tiles are dealt again into the shortest
+       column each time. The order stays the same, but the three columns end
+       level, so no column is left half empty. */
+    var balanceGrid = function (grid) {
+        var cols = Array.prototype.slice.call(grid.querySelectorAll('.grid__col'));
+        if (!cols.length) {
+            return;
+        }
+
+        var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
+        var heights = cols.map(function () {
+            return 0;
+        });
+
+        tiles.forEach(function (tile) {
+            var shortest = 0;
+            for (var i = 1; i < cols.length; i++) {
+                if (heights[i] < heights[shortest]) {
+                    shortest = i;
+                }
+            }
+            cols[shortest].appendChild(tile);
+            heights[shortest] += tile.offsetHeight + 20;
+        });
+    };
+
+    var balanceTimer = null;
+    var balanceAll = function () {
+        window.clearTimeout(balanceTimer);
+        balanceTimer = window.setTimeout(function () {
+            Array.prototype.slice.call(document.querySelectorAll('.grid')).forEach(balanceGrid);
+        }, 150);
+    };
+
     var initGrid = function () {
-        Array.prototype.slice.call(document.querySelectorAll('.grid')).forEach(buildGrid);
+        // Pictures arrive lazily, so the columns are balanced again a few times
+        // while they load, then left alone.
+        var passes = 0;
+        var settle = window.setInterval(function () {
+            balanceAll();
+            passes += 1;
+            if (passes > 8) {
+                window.clearInterval(settle);
+            }
+        }, 900);
+
+        Array.prototype.slice.call(document.querySelectorAll('.grid')).forEach(function (grid) {
+            buildGrid(grid);
+            Array.prototype.slice.call(grid.querySelectorAll('img')).forEach(function (img) {
+                if (!img.complete) {
+                    img.addEventListener('load', balanceAll, { once: true });
+                }
+            });
+        });
     };
 
     /* 5. Reveal on scroll -------------------------------------------------- */
@@ -517,8 +571,14 @@
         initReveal();
     };
 
-    /* Images that finish loading can change a tile's height by a pixel. */
-    window.addEventListener('load', initMosaic);
+    /* Images that finish loading can change a tile's height by a pixel, so the
+       columns are balanced again once every picture is in. */
+    window.addEventListener('load', function () {
+        Array.prototype.slice.call(document.querySelectorAll('.grid')).forEach(function (grid) {
+            buildGrid(grid, true);
+        });
+        initMosaic();
+    });
 
     var resizeTimer = null;
     window.addEventListener('resize', function () {
