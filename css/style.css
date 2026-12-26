@@ -293,11 +293,15 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
 }
 
 .tile__caption {
-    flex: 0 0 auto;
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 16px;
     display: block;
-    padding-top: 8px;
-    color: var(--text);
-    transition: color 0.3s ease;
+    color: #fff;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+    transition: transform 0.35s ease;
+    pointer-events: none;
 }
 
 .tile__brand {
@@ -305,20 +309,20 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     font-size: 9px;
     letter-spacing: 1.3px;
     text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 3px;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 4px;
 }
 
 .tile__title {
     display: block;
     font-size: 12px;
     line-height: 1.35;
-    color: var(--text);
+    color: #fff;
 }
 
-.tile:hover .tile__title,
-.tile:focus-visible .tile__title {
-    color: #000;
+.tile:hover .tile__caption,
+.tile:focus-visible .tile__caption {
+    transform: translateY(-3px);
 }
 
 .tile:hover .tile__img,
@@ -904,7 +908,9 @@ html.js .tile.is-visible {
     }
 
     .tile__caption {
-        padding-top: 7px;
+        left: 14px;
+        right: 14px;
+        bottom: 12px;
     }
 
     .project__title {
