@@ -291,26 +291,8 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     display: block;
 }
 
-/* With JavaScript the tiles are placed one by one into the shortest column, so
-   the columns end level and no half empty column is left at the bottom. */
-html.js .grid {
-    display: flex;
-    align-items: flex-start;
-    column-count: initial;
-    gap: var(--gap);
-}
-
-html.js .grid__col {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    gap: var(--gap);
-    min-width: 0;
-}
-
-html.js .grid .tile {
-    margin: 0;
-}
+/* The columns are pure CSS. Nothing is measured or reordered in JavaScript, so
+   the page never moves under the reader's finger. */
 
 .grid .tile,
 .grid-section .tile {
@@ -333,6 +315,8 @@ html.js .grid .tile {
 .tile {
     position: relative;
     color: var(--text);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
 }
 
 .tile__frame {

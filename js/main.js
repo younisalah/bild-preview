@@ -477,72 +477,9 @@
         });
     };
 
-    /* Once the pictures are in, the tiles are dealt again into the shortest
-       column each time. The order stays the same, but the three columns end
-       level, so no column is left half empty. */
-    var balanceGrid = function (grid) {
-        var cols = Array.prototype.slice.call(grid.querySelectorAll('.grid__col'));
-        if (!cols.length) {
-            return;
-        }
-
-        var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
-        var heights = cols.map(function () {
-            return 0;
-        });
-
-        tiles.forEach(function (tile) {
-            var shortest = 0;
-            for (var i = 1; i < cols.length; i++) {
-                if (heights[i] < heights[shortest]) {
-                    shortest = i;
-                }
-            }
-            cols[shortest].appendChild(tile);
-
-            var height = tile.offsetHeight;
-            if (height < 40) {
-                // A picture that has not loaded yet still has its proportions
-                // in the markup, so use them instead of a zero height.
-                var img = tile.querySelector('img');
-                var w = parseFloat(img && img.getAttribute('width')) || 1;
-                var h = parseFloat(img && img.getAttribute('height')) || 1;
-                height = Math.round(cols[0].clientWidth * (h / w));
-            }
-
-            heights[shortest] += height + 20;
-        });
-    };
-
-    var balanceTimer = null;
-    var balanceAll = function () {
-        window.clearTimeout(balanceTimer);
-        balanceTimer = window.setTimeout(function () {
-            Array.prototype.slice.call(document.querySelectorAll('.grid')).forEach(balanceGrid);
-        }, 150);
-    };
-
-    var initGrid = function () {
-        // Pictures arrive lazily, so the columns are balanced again a few times
-        // while they load, then left alone.
-        var passes = 0;
-        var settle = window.setInterval(function () {
-            balanceAll();
-            passes += 1;
-            if (passes > 8) {
-                window.clearInterval(settle);
-            }
-        }, 900);
-
-        Array.prototype.slice.call(document.querySelectorAll('.grid')).forEach(function (grid) {
-            buildGrid(grid);
-            Array.prototype.slice.call(grid.querySelectorAll('img')).forEach(function (img) {
-                if (!img.complete) {
-                    img.addEventListener('load', balanceAll, { once: true });
-                }
-            });
-        });
-    };
+    /* The grid is plain CSS columns: nothing is rebuilt or reordered in
+       JavaScript, so scrolling never moves the page. */
+    var initGrid = function () {};
 
     /* 5. Reveal on scroll -------------------------------------------------- */
     var initReveal = function () {
@@ -594,7 +531,7 @@
     var resizeTimer = null;
     window.addEventListener('resize', function () {
         window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(function () { initGrid(); initMosaic(); initBlocks(); }, 150);
+        resizeTimer = window.setTimeout(function () { initMosaic(); initBlocks(); }, 150);
     });
 
     /* 6. Logo / Home -------------------------------------------------------
