@@ -615,31 +615,25 @@ html.js .grid .tile {
 
 /* Home: full width masonry, featured tiles take two columns --------------- */
 .home-layout {
-    padding: 28px 24px 96px;
+    padding: 0 0 96px;
 }
 
+/* Home and section pages: one picture per row, full page width, no holes. */
 .grid-mosaic {
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--gap);
+    display: block;
 }
 
-
-/* With JavaScript the rows are packed tightly, so the mosaic has no holes. */
 html.js .grid-mosaic {
-    grid-auto-rows: 8px;
-    grid-auto-flow: dense;
+    grid-auto-rows: auto;
+    grid-auto-flow: row;
 }
 
-.grid-mosaic .tile {
-    grid-column: span 1;
-    margin: 0;
-}
-
+.grid-mosaic .tile,
 .grid-mosaic .tile--large {
-    grid-column: span 2;
+    grid-column: auto;
+    grid-row-end: auto !important;
+    margin: 0 0 var(--gap);
 }
 
 /* Section pages reuse the same masonry grid as the home page. */
@@ -999,11 +993,7 @@ html.js .tile.is-visible {
     }
 
     .home-layout {
-        padding: 22px 24px 72px;
-    }
-
-    .grid-mosaic {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0 0 72px;
     }
 
     .bio__inner,
@@ -1080,20 +1070,6 @@ html.js .tile.is-visible {
     }
 
     /* Phones: one tile per row, every tile the same width. */
-    .grid-mosaic {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    html.js .grid-mosaic {
-        grid-auto-rows: auto;
-        grid-auto-flow: row;
-    }
-
-    .grid-mosaic .tile,
-    .grid-mosaic .tile--large {
-        grid-column: 1 / -1;
-        grid-row-end: auto !important;
-    }
 
 
     .tile__caption {

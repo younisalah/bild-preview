@@ -255,6 +255,12 @@
                 return;
             }
 
+            /* Only pack the grid when CSS lays it out as a grid. The full width
+               layout is a plain block list, one picture per row. */
+            if (window.getComputedStyle(grid).display !== 'grid') {
+                return;
+            }
+
             var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
             if (!tiles.length) {
                 return;
