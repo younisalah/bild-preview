@@ -3,6 +3,8 @@
    woff2 files into assets/fonts/ with these exact names and they are used
    automatically; until then the locally hosted Jost (SIL Open Font License,
    variable weight) stands in as the closest free geometric sans. */
+/* Neutra Text (licensed). Put the files in assets/fonts/ and uncomment:
+
 @font-face {
     font-family: "Neutra Text";
     src: url("../assets/fonts/neutra-text-light.woff2") format("woff2");
@@ -26,6 +28,7 @@
     font-style: normal;
     font-display: swap;
 }
+*/
 
 @font-face {
     font-family: "Jost";
@@ -369,23 +372,21 @@ body.nav-open .nav-toggle__bar:nth-child(2) {
     transition: transform 0.35s ease 0.04s;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .tile:hover .tile__caption,
-    .tile:focus-visible .tile__caption {
-        opacity: 1;
-    }
+.tile:hover .tile__caption,
+.tile:focus-visible .tile__caption {
+    opacity: 1;
+}
 
-    .tile:hover .tile__title,
-    .tile:hover .tile__desc,
-    .tile:focus-visible .tile__title,
-    .tile:focus-visible .tile__desc {
-        transform: translateY(0);
-    }
+.tile:hover .tile__title,
+.tile:hover .tile__desc,
+.tile:focus-visible .tile__title,
+.tile:focus-visible .tile__desc {
+    transform: translateY(0);
+}
 
-    .tile:hover .tile__overlay,
-    .tile:focus-visible .tile__overlay {
-        opacity: 1;
-    }
+.tile:hover .tile__overlay,
+.tile:focus-visible .tile__overlay {
+    opacity: 1;
 }
 
 .tile.is-hidden {
