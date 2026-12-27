@@ -1,0 +1,759 @@
+/* ==========================================================================
+   BILD Production — Work page
+   1. Fonts & base
+   2. Header & navigation (same as the rest of the site)
+   3. Palette card
+   4. Work groups & cards
+   5. PIN gate
+   6. Motion & responsive
+   ========================================================================== */
+
+/* 1. Fonts & base --------------------------------------------------------- */
+/* One typeface, same as the rest of the site: Jost, hosted at the site root.
+   Neutra Text is not loaded. */
+@font-face {
+    font-family: "Jost";
+    src: url("../../assets/fonts/jost-var.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+:root {
+    --gap: 20px;
+    --header-h: 80px;
+    --ink: #000;
+    --text: #454544;
+    --muted: #8b8b89;
+    --line: #e6e5e3;
+    --bg: #f4f4f4;
+
+    /* Palette (from the reference card) */
+    --p-gray: #b0b0b0;
+    --p-purple: #8781b1;
+    --p-blue: #1e71b9;
+    --p-teal: #00979d;
+    --p-green: #2c6c52;
+    --p-brick: #9f5647;
+    --p-red: #e13d18;
+    --p-pink: #f765a3;
+    --p-yellow: #fdba09;
+
+    /* Greys for surfaces */
+    --g-050: #f4f4f4;
+    --g-100: #d7d7d7;
+    --g-200: #b0b0b0;
+
+    --font: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+            "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure {
+    margin: 0;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+}
+
+.site-main {
+    padding-top: var(--header-h);
+}
+
+/* 2. Header & navigation -------------------------------------------------- */
+.site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--header-h);
+    background: var(--bg);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+}
+
+.header-inner {
+    width: 100%;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    z-index: 95;
+}
+
+.logo img {
+    height: 42px;
+    width: auto;
+}
+
+.site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.site-nav a {
+    display: inline-block;
+    padding: 6px 0;
+    font-size: 11px;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: var(--ink);
+    position: relative;
+}
+
+.site-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.35s ease;
+}
+
+.site-nav a:hover::after,
+.site-nav a.is-active::after {
+    transform: scaleX(1);
+}
+
+.nav-toggle {
+    display: none;
+    position: relative;
+    z-index: 95;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.nav-toggle__bar {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    height: 1px;
+    background: var(--ink);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.nav-toggle__bar:nth-child(1) {
+    top: 12px;
+}
+
+.nav-toggle__bar:nth-child(2) {
+    top: 18px;
+}
+
+body.nav-open .nav-toggle__bar:nth-child(1) {
+    transform: translateY(3px) rotate(45deg);
+}
+
+body.nav-open .nav-toggle__bar:nth-child(2) {
+    transform: translateY(-3px) rotate(-45deg);
+}
+
+/* 3. Palette card --------------------------------------------------------- */
+.work-main {
+    padding: calc(var(--header-h) + 20px) 16px 72px;
+}
+
+.palette {
+    background: #fff;
+    border: 1px solid var(--g-100);
+    padding: 22px 18px 20px;
+    max-width: 1080px;
+    margin: 0 auto 40px;
+}
+
+.palette__meta {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 18px 16px;
+    align-items: start;
+    color: #9d9d9b;
+}
+
+.palette__name,
+.palette__pantone {
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+}
+
+.palette__pantone {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.palette__codes {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    gap: 20px;
+}
+
+.codes {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 12px;
+    row-gap: 1px;
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    color: #9d9d9b;
+}
+
+.palette__bars {
+    display: flex;
+    align-items: stretch;
+    gap: 0.9%;
+    height: 170px;
+    margin-top: 26px;
+}
+
+/* Thin bars take 4.4% each; the featured Westbund Blue takes what is left,
+   about 56% of the row, as on the reference card. */
+.palette__bar {
+    flex: 0 0 4.4%;
+    background: var(--c);
+    border-radius: 4px;
+}
+
+.palette__bar.palette__bar--lead {
+    flex: 1 1 auto;
+}
+
+/* 4. Work groups & cards -------------------------------------------------- */
+.group {
+    max-width: 1080px;
+    margin: 0 auto 36px;
+}
+
+.group__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--g-200);
+    margin-bottom: 14px;
+}
+
+.group__title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #111;
+}
+
+.group__title::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    background: var(--accent);
+    flex: 0 0 auto;
+}
+
+.group__count {
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+}
+
+.group__row {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--g-200) transparent;
+}
+
+.group__row::-webkit-scrollbar {
+    height: 5px;
+}
+
+.group__row::-webkit-scrollbar-thumb {
+    background: var(--g-200);
+}
+
+.group__row::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.card {
+    flex: 0 0 min(286px, 78vw);
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--g-100);
+    border-left: 3px solid var(--accent);
+}
+
+.card__toggle {
+    position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 14px 13px;
+    border: 0;
+    background: none;
+    text-align: right;
+    cursor: pointer;
+}
+
+/* Small marker so a card reads as something that opens. */
+.card__toggle::after {
+    content: "+";
+    position: absolute;
+    top: 9px;
+    left: 12px;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--muted);
+}
+
+.card.is-open .card__toggle::after {
+    content: "\2013";
+}
+
+.card__title {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #111;
+}
+
+.card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.chip {
+    display: inline-block;
+    padding: 3px 7px 2px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.card__date {
+    font-size: 9.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.card__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.32s ease;
+}
+
+.card__panel > * {
+    overflow: hidden;
+    min-height: 0;
+}
+
+.card.is-open .card__panel {
+    grid-template-rows: 1fr;
+}
+
+/* No padding on this box: padding would hold the panel open at a few
+   pixels when it is collapsed. The padding lives on the text inside. */
+.card__panel-inner {
+    background: var(--g-050);
+}
+
+.card__details {
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--text);
+}
+
+.card__link {
+    display: inline-block;
+    margin: 0 14px 14px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid currentColor;
+    font-size: 11px;
+    letter-spacing: 0.4px;
+    color: #111;
+    word-break: break-all;
+}
+
+.card__toggle:focus-visible,
+.card__link:focus-visible,
+.pin__key:focus-visible {
+    outline: 1px solid var(--p-blue);
+    outline-offset: 2px;
+}
+
+/* 5. PIN gate ------------------------------------------------------------- */
+.pin {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--bg);
+}
+
+.pin[hidden] {
+    display: none;
+}
+
+.pin__card {
+    width: 100%;
+    max-width: 320px;
+    padding: 30px 24px 26px;
+    background: #fff;
+    border: 1px solid var(--g-100);
+    text-align: center;
+}
+
+.pin__eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.pin__title {
+    margin: 6px 0 22px;
+    font-size: 26px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    color: #111;
+}
+
+.pin__label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 9.5px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* Four dots show how many digits are in, never the digits themselves. */
+.pin__dots {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.pin__dot {
+    width: 11px;
+    height: 11px;
+    border: 1px solid var(--g-200);
+    border-radius: 50%;
+    background: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pin__dot.is-filled {
+    background: #111;
+    border-color: #111;
+}
+
+/* On-screen keypad: 1-9, delete, 0, clear. */
+.pin__pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.pin__key {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0;
+    height: 52px;
+    border: 1px solid var(--g-100);
+    background: #fff;
+    color: #111;
+    font-size: 17px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.pin__key:hover {
+    background: var(--g-050);
+    border-color: var(--g-200);
+}
+
+.pin__key:active {
+    background: var(--g-100);
+}
+
+.pin__key--fn {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.pin__card.is-wrong {
+    animation: pin-shake 0.32s ease;
+}
+
+@keyframes pin-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+}
+
+.pin__error {
+    margin-top: 10px;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    color: var(--p-red);
+}
+
+.pin__error[hidden] {
+    display: none;
+}
+
+/* 6. Motion & responsive -------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .card__panel,
+    .nav-toggle__bar,
+    .site-nav a::after,
+    .pin__dot {
+        transition: none;
+    }
+
+    .pin__card.is-wrong {
+        animation: none;
+    }
+}
+
+/* Tablet and up: the palette card spreads into three columns, as in the
+   reference, and cards sit wider in the row. */
+@media (min-width: 720px) {
+    .work-main {
+        padding: calc(var(--header-h) + 34px) 24px 90px;
+    }
+
+    .palette {
+        padding: 30px 28px 26px;
+        margin-bottom: 54px;
+    }
+
+    .palette__meta {
+        grid-template-columns: 1fr 1fr auto;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .palette__pantone {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .palette__codes {
+        grid-column: 3;
+        grid-row: 1;
+        gap: 34px;
+    }
+
+    .palette__name,
+    .palette__pantone {
+        font-size: 19px;
+    }
+
+    .codes {
+        font-size: 14px;
+        column-gap: 16px;
+    }
+
+    .palette__bars {
+        height: 300px;
+        margin-top: 34px;
+    }
+
+    .palette__bar {
+        border-radius: 6px;
+    }
+
+    .group {
+        margin-bottom: 46px;
+    }
+
+    .card {
+        flex-basis: 300px;
+    }
+
+    .card__title {
+        font-size: 14.5px;
+    }
+}
+
+/* Desktop: the row fills the width when it fits, and scrolls when it does
+   not — ten planned cards never squeeze into a single screen. */
+@media (min-width: 1024px) {
+    .palette__bars {
+        height: 340px;
+    }
+
+    .group__row {
+        gap: 12px;
+    }
+
+    .card {
+        flex-basis: 252px;
+    }
+}
+
+@media (min-width: 900px) and (max-width: 1199px) {
+    .site-nav__list {
+        gap: 14px;
+    }
+
+    .site-nav a {
+        font-size: 10px;
+        letter-spacing: 0.7px;
+    }
+}
+
+@media (max-width: 899px) {
+    .nav-toggle {
+        display: block;
+    }
+
+    .site-nav {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 90;
+    }
+
+    body.nav-open .site-nav {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    body.nav-open {
+        overflow: hidden;
+    }
+
+    .site-nav__list {
+        flex-direction: column;
+        gap: 18px;
+        text-align: center;
+    }
+
+    .site-nav a {
+        font-size: 13px;
+        letter-spacing: 1.6px;
+    }
+}
+
+@media (max-width: 639px) {
+    :root {
+        --gap: 12px;
+        --header-h: 62px;
+    }
+
+    .header-inner {
+        padding: 0 16px;
+    }
+
+    .logo img {
+        height: 32px;
+    }
+}
